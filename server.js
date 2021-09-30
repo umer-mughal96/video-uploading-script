@@ -1,8 +1,7 @@
 const mongoose = require('mongoose')
 const express = require("express");
 const users = require("./users.json")
-const UserModal = require("./UserModal")
-const Follower = require("./Follower");
+const Follower = require("./models/Follower");
 const Article = require("./Article");
 const fs = require('fs')
 var ffprobe = require('ffprobe'),
@@ -10,7 +9,11 @@ var ffprobe = require('ffprobe'),
 const { convertFourTwentty, videoQualities, convertThreeSixty, convertTwoFourty, convertSevenTwenty, generateThumbnailsOfVideo, convertTenEighty } = require("./videoConversion");
 const { s3Uploading } = require('./s3uploadVideo');
 const { createVideo } = require('./services/video');
-
+const Notification = require("./models/Notification")
+const BlockUser = require("./models/BlockUser")
+const Session = require("./models/Session");
+const User = require('./models/User');
+const _ = require("lodash")
 // console.log("🚀 ~ file: server.js ~ line 4 ~ users", JSON.parse(users[2]))
 
 const connectDB = async () => {
@@ -44,7 +47,7 @@ connectDB()
 // var s3 = new AWS.S3();
 
 // var params = {
-//     Bucket: 'vvv-test',
+//     Bucket: 'vyzmo-videos',
 // }
 
 // s3.listObjects(params, function (err, data) {
@@ -56,38 +59,46 @@ connectDB()
 
 //Script For User
 
-// let mongoObject = {}
-// const migrateusersToMongo = async () => {
+// setTimeout(() => {
+//     let mongoObject = {}
+//     const migrateusersToMongo = async () => {
 
-//     for(let i = 0 ; i< users.data.length ; i++){
-//         let newObject = users.data[i]
-//         // console.log("🚀 ~ file: server.js ~ line 33 ~ migrateusersToMongo ~ newObject", newObject)
-//         mongoObject.username = newObject.username
-//         mongoObject.firstName = newObject.first_name
-//         mongoObject.lastName = newObject.last_name
-//         mongoObject.gender = newObject.gender
-//         mongoObject.age = newObject.age
-//         mongoObject.about = newObject.about
-//         mongoObject.phoneNumber = newObject.phone_number
-//         mongoObject.facebook = newObject.facebook
-//         mongoObject.tiktok = newObject.tiktok
-//         mongoObject.twitter = newObject.twitter
-//         mongoObject.instagram = newObject.instagram
-//         mongoObject.password = newObject.password
-//         mongoObject.email = newObject.email
+//         for (let i = 0; i < users.data.length; i++) {
+//             let newObject = users.data[i]
+//             // console.log("🚀 ~ file: server.js ~ line 33 ~ migrateusersToMongo ~ newObject", newObject)
+//             mongoObject.username = newObject.username
+//             mongoObject.firstName = newObject.first_name
+//             mongoObject.lastName = newObject.last_name
+//             mongoObject.gender = newObject.gender
+//             mongoObject.age = newObject.age
+//             mongoObject.about = newObject.about
+//             mongoObject.phoneNumber = newObject.phone_number
+//             mongoObject.facebook = newObject.facebook
+//             mongoObject.tiktok = newObject.tiktok
+//             mongoObject.twitter = newObject.twitter
+//             mongoObject.instagram = newObject.instagram
+//             mongoObject.password = "123456"
+//             mongoObject.email = newObject.email
 
+//             console.log("Start database")
 
-//         let createdUser = await UserModal.create(mongoObject)
-//         console.log("🚀 ~ file: server.js ~ line 53 ~ migrateusersToMongo ~ createdUser", createdUser)
-//         await Follower.create({ userId: createdUser._id })
-//         await Article.create({ userId: createdUser._id })
+//             let createdUser = await UserModal.create(mongoObject)
+//             console.log("created user")
+//             await Follower.create({ userId: createdUser._id });
+//             await Notification.create({ notification_user_id: createdUser._id, count: 0 })
+//             await BlockUser.create({ userId: createdUser._id })
+//             await Session.create({ userId: createdUser._id })
 
+//         }
 //     }
-// }
 
-// migrateusersToMongo()
+//     migrateusersToMongo()
 
-let totalVideos = []
+// }, 20000)
+
+
+
+
 
 const dir = './videos_uploading';
 
@@ -109,25 +120,25 @@ const uploadingVideoswithConversions = async (videoFileName, user_id) => {
     let result = await s3Uploading(`${__dirname}/videos_uploading/${videoFileName}`, videoFileName, user_id, quality, "mainVideo")
     console.log("🚀 ~ file: server.js ~ line 109 ~ uploadingVideoswithConversions ~ result", result)
 
-    
+
     let videoObject = {
-        videoTitle : videoFileName,
-        originalVideo : result.originalVideo,
-        userId : result.userId,
-        videoDescription : videoFileName,
-        category : "Music",
-        privacy : "public"
+        videoTitle: videoFileName,
+        originalVideo: result.originalVideo,
+        userId: result.userId,
+        videoDescription: videoFileName,
+        category: "Music",
+        privacy: "public"
     }
-    
-    
-    
-    
+
+
+
+
     let doc = await createVideo(videoObject)
     console.log("🚀 ~ file: server.js ~ line 61 ~ app.post ~ doc", doc)
-    
-    
+
+
     // return
-    
+
     videoQualities(`${__dirname}/videos_uploading/${videoFileName}`, videoFileName, user_id, doc._id)
 
     let resp = await generateThumbnailsOfVideo()
@@ -179,9 +190,11 @@ const startUploading = async () => {
     console.log("🚀 ~ file: server.js ~ line 196 ~ files", files)
 
 
-    for (let i = 0; i < files.length; i++) {
-
-        await uploadingVideoswithConversions(files[i], "61406ef2de87380016ea28a0")
+    for (let i = 0; i < 2 ; i++) {
+        const allUsers = await User.find();
+        var firstRandomElement = _.shuffle(allUsers)[0];
+        // console.log("🚀 ~ file: server.js ~ line 196 ~ startUploading ~ firstRandomElement", firstRandomElement._id)
+        await uploadingVideoswithConversions(files[i], firstRandomElement._id)
     }
 
 }
