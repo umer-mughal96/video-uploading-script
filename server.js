@@ -127,7 +127,8 @@ const uploadingVideoswithConversions = async (videoFileName, user_id) => {
         userId: result.userId,
         videoDescription: videoFileName,
         category: "Music",
-        privacy: "public"
+        privacy: "public",
+        isFeatureVideo : false
     }
 
 

@@ -8,7 +8,7 @@ const s3 = new AWS.S3({
 const crypto = require("crypto");
 
 
-const BUCKET_NAME = 'vvv-test';
+const BUCKET_NAME = 'vyzmo-videos';
 
 
 
@@ -32,11 +32,13 @@ const s3Uploading = async (videoPath, videoName, user_id, quality, videoStatus) 
     try {
 
         let aws = await s3.upload(params).promise()
-        console.log("🚀 ~ file: s3uploadVideo.js ~ line 40 ~ s3Uploading ~ aws", aws)
+        console.log("🚀 ~ file: s3uploadVideo.js ~ line 40 ~ s3Uploading ~ aws", aws.Location.split("amazonaws.com/")[1])
+        let url  = aws.Location.split("amazonaws.com/")[1]
+        // return
 
         let videoObj = {
             userId: user_id,
-            originalVideo: videoStatus == "mainVideo" ? `https://dzvo6p117p8b0.cloudfront.net/-${quality}-${videoName}` : `https://dzvo6p117p8b0.cloudfront.net/${videoName}`,
+            originalVideo: videoStatus == "mainVideo" ? `https://dzvo6p117p8b0.cloudfront.net/${url}` : `https://dzvo6p117p8b0.cloudfront.net/${url}`,
         }
 
 
