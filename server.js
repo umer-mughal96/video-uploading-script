@@ -187,10 +187,10 @@ const uploadingVideoswithConversions = async (videoFileName, user_id) => {
 const startUploading = async () => {
 
     const files = fs.readdirSync(dir);
-    console.log("🚀 ~ file: server.js ~ line 196 ~ files", files)
+    // console.log("🚀 ~ file: server.js ~ line 196 ~ files", files)
 
 
-    for (let i = 0; i < 2 ; i++) {
+    for (let i = 0; i < files.length ; i++) {
         const allUsers = await User.find();
         var firstRandomElement = _.shuffle(allUsers)[0];
         // console.log("🚀 ~ file: server.js ~ line 196 ~ startUploading ~ firstRandomElement", firstRandomElement._id)

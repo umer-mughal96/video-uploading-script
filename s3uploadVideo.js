@@ -8,7 +8,7 @@ const s3 = new AWS.S3({
 const crypto = require("crypto");
 
 
-const BUCKET_NAME = 'vvv-test';
+const BUCKET_NAME = 'vyzmo-videos';
 
 
 
