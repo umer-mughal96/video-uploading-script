@@ -2,13 +2,13 @@ const AWS = require('aws-sdk');
 const fs = require('fs');
 const { createVideo, updateVideoDoc, addfourEightyVideo } = require('./services/video');
 const s3 = new AWS.S3({
-    accessKeyId: 'AKIASHRP6VSDCB6VMZID',
-    secretAccessKey: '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'
+    accessKeyId: 'AKIAX3DINOMPCA3OC3WL',
+    secretAccessKey: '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'
 });
 const crypto = require("crypto");
 
 
-const BUCKET_NAME = 'vyzmo-videos';
+const BUCKET_NAME = 'bootafoga-videos';
 
 
 
@@ -38,7 +38,7 @@ const s3Uploading = async (videoPath, videoName, user_id, quality, videoStatus) 
 
         let videoObj = {
             userId: user_id,
-            originalVideo: videoStatus == "mainVideo" ? `https://dzvo6p117p8b0.cloudfront.net/${url}` : `https://dzvo6p117p8b0.cloudfront.net/${url}`,
+            originalVideo: videoStatus == "mainVideo" ? `https://d34gt6mhcg0p84.cloudfront.net/${url}` : `https://d34gt6mhcg0p84.cloudfront.net/${url}`,
         }
 
 
@@ -64,7 +64,7 @@ const s3UploadingThumbnails = async (thumbnailPath, thumbnailName, user_id, qual
 
 
     const params = {
-        Bucket: 'vyzmo-thumbnails',
+        Bucket: 'bootafooga-thumbnails',
         Key: randomNumber + thumbnailName,
         Body: fileContent
     };
