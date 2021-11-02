@@ -13,6 +13,7 @@
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "@ffprobe-installer/ffprobe": "^1.2.0",
     "aws-sdk": "^2.996.0",
+    "bcrypt": "^5.0.1",
     "escape-string-regexp": "^5.0.0",
     "express": "^4.17.1",
     "ffmpeg": "^0.0.4",

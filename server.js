@@ -4,6 +4,7 @@ const users = require("./users.json")
 const Follower = require("./models/Follower");
 const Article = require("./Article");
 const fs = require('fs')
+const bcrypt = require("bcrypt");
 var ffprobe = require('ffprobe'),
     ffprobeStatic = require('ffprobe-static');
 const { convertFourTwentty, videoQualities, convertThreeSixty, convertTwoFourty, convertSevenTwenty, generateThumbnailsOfVideo, convertTenEighty } = require("./videoConversion");
@@ -57,6 +58,25 @@ connectDB()
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //Script For User
 
 // setTimeout(() => {
@@ -100,106 +120,156 @@ connectDB()
 
 
 
-const dir = './videos_uploading';
 
+const fixAccountsPasswords = async () => {
 
+    try {
 
+        const users = await User.updateMany({ password: "123456" }, {
+            password : await bcrypt.hash("123456", 12)
+        })
+        console.log("🚀 ~ file: server.js ~ line 128 ~ fixAccountsPasswords ~ users", users)
 
+    } catch (error) {
+        console.log("🚀 ~ file: server.js ~ line 128 ~ fixAccountsPasswords ~ error", error)
 
-
-const uploadingVideoswithConversions = async (videoFileName, user_id) => {
-
-
-    const videoInfo = await ffprobe(`./videos_uploading/${videoFileName}`, { path: ffprobeStatic.path })
-    const quality = videoInfo.streams[0].width;
-    console.log("🚀 ~ file: server.js ~ line 59 ~ app.post ~ quality", quality)
-
-
-
-
-    let result = await s3Uploading(`${__dirname}/videos_uploading/${videoFileName}`, videoFileName, user_id, quality, "mainVideo")
-    console.log("🚀 ~ file: server.js ~ line 109 ~ uploadingVideoswithConversions ~ result", result)
-
-
-    let videoObject = {
-        videoTitle: videoFileName,
-        originalVideo: result.originalVideo,
-        userId: result.userId,
-        videoDescription: videoFileName,
-        category: "Music",
-        privacy: "public",
-        isFeatureVideo : false
     }
-
-
-
-
-    let doc = await createVideo(videoObject)
-    console.log("🚀 ~ file: server.js ~ line 61 ~ app.post ~ doc", doc)
-
-
-    // return
-
-    videoQualities(`${__dirname}/videos_uploading/${videoFileName}`, videoFileName, user_id, doc._id)
-
-    let resp = await generateThumbnailsOfVideo()
-    console.log("🚀 ~ file: server.js ~ line 64 ~ app.post ~ resp", resp)
-
-    if (quality == 2560) {
-        await convertTenEighty()
-        await convertSevenTwenty()
-        await convertFourTwentty()
-        await convertThreeSixty()
-        await convertTwoFourty()
-    }
-
-
-    if (quality == 1920) {
-        await convertSevenTwenty()
-        await convertFourTwentty()
-        await convertThreeSixty()
-        await convertTwoFourty()
-    }
-
-    if (quality == 1280) {
-        await convertFourTwentty()
-        await convertThreeSixty()
-        await convertTwoFourty()
-    }
-
-    if (quality == 854) {
-        await convertThreeSixty()
-        await convertTwoFourty()
-    }
-
-    if (quality == 640) {
-        await convertTwoFourty()
-    }
-
-
-
-    fs.unlinkSync(`videos_uploading/${videoFileName}`)
-    console.log("SUCCESS UPLOAD CONVRERT DATABSE GENERARTED")
-
-
 }
 
 
-const startUploading = async () => {
 
-    const files = fs.readdirSync(dir);
-    // console.log("🚀 ~ file: server.js ~ line 196 ~ files", files)
+fixAccountsPasswords()
 
 
-    for (let i = 0; i < files.length ; i++) {
-        const allUsers = await User.find();
-        var firstRandomElement = _.shuffle(allUsers)[0];
-        // console.log("🚀 ~ file: server.js ~ line 196 ~ startUploading ~ firstRandomElement", firstRandomElement._id)
-        await uploadingVideoswithConversions(files[i], firstRandomElement._id)
-    }
 
-}
 
-startUploading()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//Sccript for upload bulk videos to upload!
+
+
+
+// const dir = './videos_uploading';
+
+// const uploadingVideoswithConversions = async (videoFileName, user_id) => {
+
+
+//     const videoInfo = await ffprobe(`./videos_uploading/${videoFileName}`, { path: ffprobeStatic.path })
+//     const quality = videoInfo.streams[0].width;
+//     console.log("🚀 ~ file: server.js ~ line 59 ~ app.post ~ quality", quality)
+
+
+
+
+//     let result = await s3Uploading(`${__dirname}/videos_uploading/${videoFileName}`, videoFileName, user_id, quality, "mainVideo")
+//     console.log("🚀 ~ file: server.js ~ line 109 ~ uploadingVideoswithConversions ~ result", result)
+
+
+//     let videoObject = {
+//         videoTitle: videoFileName,
+//         originalVideo: result.originalVideo,
+//         userId: result.userId,
+//         videoDescription: videoFileName,
+//         category: "Music",
+//         privacy: "public",
+//         isFeatureVideo : false
+//     }
+
+//     // ['Film Animation', 'Music', 'Sports', 'Gaming', 'Pets and Animals', 'Travel and Events', 'People Blogs', 'Comedy', 'Entertainment', 'News and Politics', 'How-to and Style', 'Non-profits and Activism', 'Pranks', 'Trailers', 'Food', 'Nature', 'Fashion', 'Kids', 'Cars', 'Decoration', 'Technology', 'Motivation', "Dancing", "Other"],
+
+
+
+
+//     let doc = await createVideo(videoObject)
+//     console.log("🚀 ~ file: server.js ~ line 61 ~ app.post ~ doc", doc)
+
+
+//     // return
+
+//     videoQualities(`${__dirname}/videos_uploading/${videoFileName}`, videoFileName, user_id, doc._id)
+
+//     let resp = await generateThumbnailsOfVideo()
+//     console.log("🚀 ~ file: server.js ~ line 64 ~ app.post ~ resp", resp)
+
+//     if (quality == 2560) {
+//         await convertTenEighty()
+//         await convertSevenTwenty()
+//         await convertFourTwentty()
+//         await convertThreeSixty()
+//         await convertTwoFourty()
+//     }
+
+
+//     if (quality == 1920) {
+//         await convertSevenTwenty()
+//         await convertFourTwentty()
+//         await convertThreeSixty()
+//         await convertTwoFourty()
+//     }
+
+//     if (quality == 1280) {
+//         await convertFourTwentty()
+//         await convertThreeSixty()
+//         await convertTwoFourty()
+//     }
+
+//     if (quality == 854) {
+//         await convertThreeSixty()
+//         await convertTwoFourty()
+//     }
+
+//     if (quality == 640) {
+//         await convertTwoFourty()
+//     }
+
+
+
+//     fs.unlinkSync(`videos_uploading/${videoFileName}`)
+//     console.log("SUCCESS UPLOAD CONVRERT DATABSE GENERARTED")
+
+
+// }
+
+
+// const startUploading = async () => {
+
+//     const files = fs.readdirSync(dir);
+//     // console.log("🚀 ~ file: server.js ~ line 196 ~ files", files)
+
+
+//     for (let i = 0; i < files.length ; i++) {
+//         const allUsers = await User.find();
+//         var firstRandomElement = _.shuffle(allUsers)[0];
+//         // console.log("🚀 ~ file: server.js ~ line 196 ~ startUploading ~ firstRandomElement", firstRandomElement._id)
+//         await uploadingVideoswithConversions(files[i], firstRandomElement._id)
+//     }
+
+// }
+
+// startUploading()
 
 
