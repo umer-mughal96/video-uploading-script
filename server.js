@@ -1,6 +1,7 @@
 const mongoose = require('mongoose')
 const express = require("express");
 const users = require("./users.json")
+console.log("🚀 ~ file: server.js ~ line 4 ~ users", users)
 const Follower = require("./models/Follower");
 const Article = require("./Article");
 const fs = require('fs')
@@ -41,14 +42,14 @@ connectDB()
 
 
 
-//Script for listing s3 Objects
+// Script for listing s3 Objects
 
 // var AWS = require('aws-sdk');
-// AWS.config.update({ accessKeyId: 'AKIASHRP6VSDCB6VMZID', secretAccessKey: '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' });
+// AWS.config.update({ accessKeyId: 'AKIASEFUKFQSHPKCECZE', secretAccessKey: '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' });
 // var s3 = new AWS.S3();
 
 // var params = {
-//     Bucket: 'vyzmo-videos',
+//     Bucket: 'botafoga-videos',
 // }
 
 // s3.listObjects(params, function (err, data) {
@@ -83,8 +84,8 @@ connectDB()
 //     let mongoObject = {}
 //     const migrateusersToMongo = async () => {
 
-//         for (let i = 0; i < users.data.length; i++) {
-//             let newObject = users.data[i]
+//         for (let i = 0; i < users.length; i++) {
+//             let newObject = users[i]
 //             // console.log("🚀 ~ file: server.js ~ line 33 ~ migrateusersToMongo ~ newObject", newObject)
 //             mongoObject.username = newObject.username
 //             mongoObject.firstName = newObject.first_name
@@ -97,12 +98,12 @@ connectDB()
 //             mongoObject.tiktok = newObject.tiktok
 //             mongoObject.twitter = newObject.twitter
 //             mongoObject.instagram = newObject.instagram
-//             mongoObject.password = "123456"
+//             mongoObject.password = await bcrypt.hash("123456", 12)
 //             mongoObject.email = newObject.email
 
 //             console.log("Start database")
 
-//             let createdUser = await UserModal.create(mongoObject)
+//             let createdUser = await User.create(mongoObject)
 //             console.log("created user")
 //             await Follower.create({ userId: createdUser._id });
 //             await Notification.create({ notification_user_id: createdUser._id, count: 0 })
@@ -121,24 +122,24 @@ connectDB()
 
 
 
-// const fixAccountsPasswords = async () => {
+// // const fixAccountsPasswords = async () => {
 
-//     try {
+// //     try {
 
-//         const users = await User.updateMany({ password: "123456" }, {
-//             password: await bcrypt.hash("123456", 12)
-//         })
-//         console.log("🚀 ~ file: server.js ~ line 128 ~ fixAccountsPasswords ~ users", users)
+// //         const users = await User.updateMany({ password: "123456" }, {
+// //             password: await bcrypt.hash("123456", 12)
+// //         })
+// //         console.log("🚀 ~ file: server.js ~ line 128 ~ fixAccountsPasswords ~ users", users)
 
-//     } catch (error) {
-//         console.log("🚀 ~ file: server.js ~ line 128 ~ fixAccountsPasswords ~ error", error)
+// //     } catch (error) {
+// //         console.log("🚀 ~ file: server.js ~ line 128 ~ fixAccountsPasswords ~ error", error)
 
-//     }
-// }
+// //     }
+// // }
 
 
 
-// fixAccountsPasswords()
+// // fixAccountsPasswords()
 
 
 
@@ -172,7 +173,7 @@ connectDB()
 // Sccript for upload bulk videos to upload!
 
 
-
+    
 const dir = './videos_uploading';
 
 const uploadingVideoswithConversions = async (videoFileName, user_id) => {

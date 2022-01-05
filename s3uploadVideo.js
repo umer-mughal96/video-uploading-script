@@ -2,13 +2,13 @@ const AWS = require('aws-sdk');
 const fs = require('fs');
 const { createVideo, updateVideoDoc, addfourEightyVideo } = require('./services/video');
 const s3 = new AWS.S3({
-    accessKeyId: 'AKIAX3DINOMPCA3OC3WL',
-    secretAccessKey: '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'
+    accessKeyId: 'AKIASEFUKFQSHPKCECZE',
+    secretAccessKey: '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'
 });
 const crypto = require("crypto");
 
 
-const BUCKET_NAME = 'bootafoga-videos';
+const BUCKET_NAME = 'botafoga-videos';
 
 
 
@@ -33,12 +33,12 @@ const s3Uploading = async (videoPath, videoName, user_id, quality, videoStatus) 
 
         let aws = await s3.upload(params).promise()
         console.log("🚀 ~ file: s3uploadVideo.js ~ line 40 ~ s3Uploading ~ aws", aws.Location.split("amazonaws.com/")[1])
-        let url  = aws.Location.split("amazonaws.com/")[1]
+        // let url  = aws.Location.split("amazonaws.com/")[1]
         // return
 
         let videoObj = {
             userId: user_id,
-            originalVideo: videoStatus == "mainVideo" ? `https://d34gt6mhcg0p84.cloudfront.net/${url}` : `https://d34gt6mhcg0p84.cloudfront.net/${url}`,
+            originalVideo: videoStatus == "mainVideo" ? aws.Location : aws.Location,
         }
 
 
@@ -64,7 +64,7 @@ const s3UploadingThumbnails = async (thumbnailPath, thumbnailName, user_id, qual
 
 
     const params = {
-        Bucket: 'bootafooga-thumbnails',
+        Bucket: 'botafoga-thumbnails',
         Key: randomNumber + thumbnailName,
         Body: fileContent
     };

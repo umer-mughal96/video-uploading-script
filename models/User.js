@@ -91,27 +91,6 @@ const UserSchema = new Schema(
       default: false,
       rerquired: true
     },
-    gallery: [
-      {
-        url: {
-          type: String,
-          required: true
-        },
-        title: {
-          type: String,
-          required: true
-        },
-        date: {
-          type: String,
-          required: true
-        },
-        description: {
-          type: String,
-          required: true
-        },
-
-      }
-    ],
     rating: [
       {
         userId: {
