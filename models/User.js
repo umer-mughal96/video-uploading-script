@@ -84,12 +84,12 @@ const UserSchema = new Schema(
     online: {
       type: Boolean,
       default: false,
-      rerquired: true
+      required: true
     },
     twoFactorAuthentication: {
       type: Boolean,
       default: false,
-      rerquired: true
+      required: true
     },
     rating: [
       {
@@ -111,7 +111,7 @@ const UserSchema = new Schema(
     },
     donationPaypalEmail: {
       type: String,
-      rerquired: false,
+      required: false,
       default: null
     }
   },
